@@ -12,6 +12,7 @@ user_route.use(bodyParser.urlencoded({extended:true}));
 const multer = require('multer');
 
 
+
 const fs = require("fs");
 const path = require("path");
 
@@ -22,9 +23,12 @@ if (!fs.existsSync(uploadPath)) {
 
 
 
+
+
+
 const storage = multer.diskStorage({
     destination:(req,file,cb)=>{
-        cb(null,path.join(__dirname ,"../public/userImages"));
+        cb(null,path.join(__dirname ,"/public/userImages"));
     },
     filename:(req,file,cb)=>{
         const name = Date.now()+'-'+file.originalname;
@@ -38,6 +42,7 @@ const userController = require("../controllers/userController");
 
 user_route.get('/register',userController.loadRegister);
 user_route.post('/register',upload.single('image'),userController.insertUser);
+user_route.get('/verify',userController.verifyMail)
 
 module.exports = user_route;   
 
