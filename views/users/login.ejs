@@ -1,4 +1,4 @@
-<%- include('../layouts/header') %>
+<% include('../layouts/header.ejs') %>
 
 <h1>Login</h1>
 
@@ -6,17 +6,21 @@
    <h4><%= message %></h4>
 <% } %>
 
-<form action="/login">
+<form action="/login" method="POST">
    
-    <input type="email" name="email" placehoder="Enter email">
+    <input type="email" name="email" required placeholder="Enter email">
     <br><br>
-    <input type="password" name="password" placeholder="Enter password" >
+    <input type="password" name="password" required placeholder="Enter password" >
     <br><br>
     <input type="submit" value="Login">
 
 </form>
 
-<%- include('../layouts/footer')  %>
+
+<a href="/forget">forget password</a>
+<a href="/verification">Verification</a>
+
+<% include('../layouts/footer.ejs')  %>
 
 
 

@@ -1,6 +1,12 @@
 const express = require("express");
 const user_route = express();
 
+const session = require("express-session");
+const config = require("../config/config");
+
+user_route.use(session({secret:config.sessionSecret}));
+
+const auth = require("../middleware/auth");
 
 user_route.set('view engine','ejs');
 user_route.set('views','./views');
@@ -10,19 +16,7 @@ user_route.use(bodyParser.json());
 user_route.use(bodyParser.urlencoded({extended:true}));
 
 const multer = require('multer');
-
-
-
-const fs = require("fs");
 const path = require("path");
-
-const uploadPath = path.join(__dirname, "../public/userImages");
-if (!fs.existsSync(uploadPath)) {
-    fs.mkdirSync(uploadPath, { recursive: true });
-} 
-
-
-
 
 
 
@@ -39,10 +33,27 @@ const upload =  multer({storage:storage});
 
 
 const userController = require("../controllers/userController");
+const { isLogin } = require("../middleware/auth");
 
-user_route.get('/register',userController.loadRegister);
+user_route.get('/register',auth.isLogout, userController.loadRegister);
 user_route.post('/register',upload.single('image'),userController.insertUser);
-user_route.get('/verify',userController.verifyMail)
+user_route.get('/verify',userController.verifyMail);
+user_route.get('/',auth.isLogout,userController.loginLoad);
+user_route.get('/login',auth.isLogout,userController.loginLoad);
+user_route.post('/login',userController.verifyLogin);
+user_route.get('/home',auth.isLogin, userController.loadhome);
+user_route.get('/logout',auth.isLogin, userController.userLogout);
+
+user_route.get('/forget',auth.isLogout, userController.forgetLoad);
+user_route.post('/forget', userController.forgetverify);
+user_route.get('/forget-password',auth.isLogout,userController.forgetPasswordLoad);
+user_route.post('/forget-password',userController.resetpassword);
+user_route.get('/verification',userController.verificationLoad);
+user_route.post('/verification',userController.sentVerificationLink);
+
+
+
+
 
 module.exports = user_route;   
 
